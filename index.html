@@ -451,9 +451,16 @@ addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
 const padEl=$('pad');
 const endJoy=e=>{if(joy&&e.pointerId===joy.id){joy=null;padEl.classList.remove('on')}};
 for(const [el,src] of [[cv,'cv'],[padEl,'pad']]){
-  el.addEventListener('pointerdown',e=>{if(joy)return;au();try{el.setPointerCapture(e.pointerId)}catch(_){}joy={id:e.pointerId,sx:e.clientX,sy:e.clientY,cx:e.clientX,cy:e.clientY,src};if(src==='pad')padEl.classList.add('on')});
+  el.addEventListener('pointerdown',e=>{if(joy&&joy.id===e.pointerId)return;au();padEl.classList.remove('on');try{el.setPointerCapture(e.pointerId)}catch(_){}joy={id:e.pointerId,sx:e.clientX,sy:e.clientY,cx:e.clientX,cy:e.clientY,src};if(src==='pad')padEl.classList.add('on')});
   el.addEventListener('pointermove',e=>{if(joy&&e.pointerId===joy.id){joy.cx=e.clientX;joy.cy=e.clientY}});
   el.addEventListener('pointerup',endJoy);el.addEventListener('pointercancel',endJoy);el.addEventListener('lostpointercapture',endJoy)}
+// Safety nets: a lifted finger the browser never reported (system swipe, notification,
+// app switch) must not leave the farmer walking on his own.
+addEventListener('pointerup',endJoy);addEventListener('pointercancel',endJoy);
+addEventListener('touchend',e=>{if(joy&&e.touches.length===0){joy=null;padEl.classList.remove('on')}});
+addEventListener('touchcancel',e=>{if(joy&&e.touches.length===0){joy=null;padEl.classList.remove('on')}});
+const letGo=()=>{joy=null;padEl.classList.remove('on');for(const k in keys)keys[k]=0};
+addEventListener('blur',letGo);addEventListener('pagehide',letGo);document.addEventListener('visibilitychange',()=>{if(document.hidden)letGo()});
 function whistle(){if(paused||cdW>0||state==='won'||state==='title')return;cdW=3;if(state==='play')whis++;tone('sine',1700,2600,.16,.12);tone('sine',2600,1900,.26,.12,0,.17);rings.push({x:F.x,y:F.y-6,r:4,l:1,c:'255,240,200'});
   for(const c of cows){const dx=c.x-F.x,dy=c.y-F.y,d=Math.hypot(dx,dy)||1;if(d<80){const k=(1-d/80)*cfg.speed*1.4*(c.type==='bull'?.6:1);c.vx+=dx/d*k;c.vy+=dy/d*k;c.alarm=1;if(c.type==='bull')c.anger+=.45}}}
 function bucket(){if(paused||cdB>0||state==='won'||state==='title')return;cdB=10;bucketT=4;rattle();rings.push({x:F.x,y:F.y-6,r:4,l:1,c:'230,200,120'})}
