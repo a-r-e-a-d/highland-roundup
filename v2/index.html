@@ -74,7 +74,7 @@ body.ontitle .bar{display:none}
   <div class="frame" id="frame">
     <canvas id="cv" width="192" height="320" aria-label="Game world: Alberta aspen parkland with a fenced pasture, a farmyard and Highland cattle"></canvas>
     <div class="ov hide" id="hint"><div class="hint" id="htxt"></div></div>
-    <div class="bar" id="bar"><div class="bi"><div class="bn" id="bname"></div><div class="bs"><span><b id="clock">7:00</b></span><span>In <b id="bin">0/0</b></span><span>Holding <b id="btool">staff</b></span></div></div><button class="ib" id="mbtn" aria-label="Pause and menu" title="Menu (P)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z" fill="currentColor"/></svg></button></div>
+    <div class="bar" id="bar"><div class="bi"><div class="bn" id="bname"></div><div class="bs"><span><b id="clock">7:00</b></span><span>In <b id="bin">0/0</b></span><span>Holding <b id="btool">lariat</b></span></div></div><button class="ib" id="mbtn" aria-label="Pause and menu" title="Menu (P)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h4v12H3zM9 2h4v12H9z" fill="currentColor"/></svg></button></div>
     <div class="ov title" id="title"><div><div class="logo">Highland<br>Round-up<small>Parkland · version 2 test</small></div>
       <p class="tag">Keep the herd in the pasture till sundown. When a fence breaks, herd them back, fetch the hammer from the tool shed and mend it.</p>
       <button id="play">Start day 1</button><p class="tsub" id="tsub"></p><p class="tsub"><a href="../" id="v1">Play version 1</a></p></div></div>
@@ -99,11 +99,11 @@ let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 
 // ---------- days ----------
 const DAYS=[
- {name:'First day',herd:['cow','cow','cow','cow','black','cow'],dur:150,every:30,first:18,sag:15,max:1,sky:'day',intro:'Keep the herd in the pasture till sundown. Drag anywhere to walk.'},
- {name:'Calving season',herd:['pair','cow','pair','cow','black'],dur:170,every:26,first:14,sag:13,max:2,sky:'day',intro:'Calves follow their mothers, even through a broken fence.'},
- {name:'The bull',herd:['bull','cow','cow','pair','cow','black'],dur:180,every:23,first:12,sag:12,max:2,sky:'day',intro:"The bull rubs on posts. Keep out of his face."},
- {name:'Thunderstorm',herd:['cow','pair','cow','cow','black','cow'],dur:180,every:18,first:10,sag:10,max:3,sky:'storm',intro:'A storm is rolling in. Thunder spooks the herd.'},
- {name:'Autumn gather',herd:['bull','pair','cow','pair','cow','black','cow'],dur:210,every:17,first:10,sag:10,max:3,sky:'autumn',intro:'Gold aspens, a long day and a big herd. Good luck.'}];
+ {name:'First day',herd:['cow','cow','cow','cow','black','cow'],dur:150,every:40,first:25,sag:20,max:1,sky:'day',intro:'Keep the herd in the pasture till sundown. Drag anywhere to walk.'},
+ {name:'Calving season',herd:['pair','cow','pair','cow','black'],dur:170,every:34,first:20,sag:18,max:1,sky:'day',intro:'Calves follow their mothers, even through a broken fence.'},
+ {name:'The bull',herd:['bull','cow','cow','pair','cow','black'],dur:180,every:30,first:18,sag:17,max:2,sky:'day',intro:"The bull rubs on posts. Keep out of his face."},
+ {name:'Thunderstorm',herd:['cow','pair','cow','cow','black','cow'],dur:180,every:32,first:18,sag:16,max:2,sky:'storm',intro:'A storm is rolling in. Thunder spooks the herd.'},
+ {name:'Autumn gather',herd:['bull','pair','cow','pair','cow','black','cow'],dur:210,every:26,first:15,sag:15,max:2,sky:'autumn',intro:'Gold aspens, a long day and a big herd. Good luck.'}];
 
 // ---------- sprites (shared with version 1) ----------
 function spr(rows,pal){const c=document.createElement('canvas');c.width=rows[0].length;c.height=rows.length;const x=c.getContext('2d');rows.forEach((r,j)=>[...r].forEach((ch,i)=>{if(pal[ch]){x.fillStyle=pal[ch];x.fillRect(i,j,1,1)}}));return c}
@@ -137,15 +137,15 @@ function cowSprite(c){const L=c.look,B=BODY[c.type],P=L.pal,PX=5,PY=c.type==='ca
     if(c.type!=='calf')horn(HS[L.horn],1);
     return[cvs,flip(cvs)]})}
 // farmer: staff version (from version 1) and hammer version
-const FP={h:'#a9a8a2',w:'#ecebe6',C:'#8a5a2e',c:'#5e3c1e',s:'#e8b28f',e:'#2a1a12',j:'#4f5f2e',t:'#a8322d',T:'#2a3a6b',b:'#3a2618',m:'#7d848c',M:'#b9c0c7'};
-const FARM=["..hwwh...CC.",".hwwwwh.C..C",".hssssh.C..C","..esse.....C","..swws.....C",".jjjjjj....C","sjjjjjjjjjsC",".jjjjjj....C",".tTtTtT....C",".TtTtTt....C"];
-const FLEG=[["..s..s.....C","..b..b.....c"],[".s....s....C",".b....b....c"]];
-const strip=r=>r.map(x=>x.replace(/[Cc]/g,'.'));
-const HAM=strip(FARM).map((r,j)=>j===4?r.slice(0,10)+'Mm':j===5?r.slice(0,10)+'mC':j===6?r.slice(0,11)+'C':r);
-const HLEG=FLEG.map(strip);
+// cowboy: grey moustache and sideburns, felt hat, red bandana, coiled lariat (or hammer)
+const FP={H:'#b88a55',K:'#4a2f1c',B:'#9a6e40',h:'#a9a8a2',w:'#e4e2dc',s:'#e8b28f',e:'#2a1a12',r:'#b8322d',j:'#6f9ac2',J:'#5a82aa',Y:'#4a2f1c',G:'#e0b84a',D:'#2f4a78',b:'#5a3a22',L:'#c9a46a',l:'#9a7a46',C:'#8a5a2e',M:'#b9c0c7',m:'#7d848c'};
+const COWBOY=["...HHHH.....","..HKKKKH....","BBBBBBBBB...",".hssssh.....","..esse......","..swws......","..rrrr......","sjjJjjjjjs..",".jjJjjj.LLl.",".YYGYYY.L..L",".DDDDDD..LL."];
+const CLEG=[["..D..D......","..b..b......"],[".D....D.....",".b....b....."]];
+const HAMR=COWBOY.map((r,j)=>j===6?r.slice(0,9)+'MMm':j===7?r.slice(0,10)+'C.':j===8?r.slice(0,7)+'..C..':j===9?r.slice(0,7)+'.....':j===10?r.slice(0,7)+'.....':r);
 const blinkR=r=>r.map(x=>x.replace(/e/g,'s'));
 const mkF=rows=>{const s=spr(rows,FP);return[s,flip(s)]};
-const FS={staff:{walk:FLEG.map(l=>mkF(FARM.concat(l))),blink:mkF(blinkR(FARM).concat(FLEG[0]))},hammer:{walk:HLEG.map(l=>mkF(HAM.concat(l))),blink:mkF(blinkR(HAM).concat(HLEG[0]))}};
+const FS={staff:{walk:CLEG.map(l=>mkF(COWBOY.concat(l))),blink:mkF(blinkR(COWBOY).concat(CLEG[0]))},hammer:{walk:CLEG.map(l=>mkF(HAMR.concat(l))),blink:mkF(blinkR(HAMR).concat(CLEG[0]))}};
+const TOOL={staff:'lariat',hammer:'hammer'};
 
 // ---------- world layout ----------
 const PAST={x:96,y:150,w:384,h:440},GX=288,GY=PAST.y+PAST.h,GW=28;
@@ -214,7 +214,7 @@ function buildWorld(){
 }
 
 // ---------- state ----------
-let F,cows,parts,rings,state,dayT,cam,cdW,herdT,totT,crop,fixed,breaks,dmgT,flash,thT,hintQ,hintT,seen,ambT,birdT,coyote,t=0;
+let lastDmg=-99,F,cows,parts,rings,state,dayT,cam,cdW,herdT,totT,crop,fixed,breaks,dmgT,flash,thT,hintQ,hintT,seen,ambT,birdT,coyote,t=0;
 const keys={};let joy=null,paused=false;
 function ls(k){try{const v=localStorage.getItem(k);return v?+v:null}catch(e){return null}}
 function ss(k,v){try{localStorage.setItem(k,v)}catch(e){}}
@@ -235,14 +235,14 @@ function restart(){
     else{const m=mk('cow',COATS[rnd()*COATS.length|0],x,y);cows.push(m);if(h==='pair'){let cx,cy,k=0;do{cx=x+(rnd()-.5)*24;cy=y+(rnd()-.5)*18;k++}while(!free(cx,cy,5)&&k<100);const c=mk('calf',m.coat,cx,cy,{mom:m});m.calf=c;cows.push(c)}}}
   {const ad=cows.filter(c=>c.type==='cow'&&!c.stub);if(ad.length){const sw=ad[rnd()*ad.length|0];sw.look.horn='swoop';sw.sp=cowSprite(sw)}}
   for(const c of cows)c.in=inside(c);
-  parts=[];rings=[];state='ready';dayT=0;cdW=0;herdT=totT=crop=fixed=breaks=0;dmgT=D.first;flash=0;thT=8+rnd()*8;hintQ=[];hintT=0;coyote=false;ambT=4;birdT=3;
+  parts=[];rings=[];state='ready';dayT=0;cdW=0;herdT=totT=crop=fixed=breaks=0;dmgT=D.first;lastDmg=-99;flash=0;thT=8+rnd()*8;hintQ=[];hintT=0;coyote=false;ambT=4;birdT=3;
   seen=ls('hr5-seen')||0;gateT=1;gateShut=true;
   cam={x:F.x-W/2,y:F.y-H/2};clampCam();
   $('bname').textContent=$('mf').textContent=`Day ${day+1} · ${D.name}`;closeMenu();$('done').classList.add('hide');$('title').classList.add('hide');document.body.classList.remove('ontitle');
   hint(D.intro,6);setRain();startMusic();renderDays();hud();
 }
 let gateT=1,gateShut=true;
-function hud(){const n=cows.filter(c=>c.in).length;$('bin').textContent=n+'/'+cows.length;const h=7+dayT/D.dur*12.5;$('clock').textContent=Math.floor(h)+':'+String(Math.floor(h%1*60/15)*15).padStart(2,'0');$('btool').textContent=F.tool}
+function hud(){const n=cows.filter(c=>c.in).length;$('bin').textContent=n+'/'+cows.length;const h=7+dayT/D.dur*12.5;$('clock').textContent=Math.floor(h)+':'+String(Math.floor(h%1*60/15)*15).padStart(2,'0');$('btool').textContent=TOOL[F.tool]}
 function hint(s,dur=5,once){if(once){if(seen&once)return;seen|=once;ss('hr5-seen',seen)}hintQ.push([s,dur])}
 
 // ---------- sound ----------
@@ -357,11 +357,11 @@ function bullStep(c,dt,R){
   else c.anger=Math.max(0,c.anger+(!calm&&d<13?dt*.5:-dt*.6));
   if(c.anger>=1&&!calm){c.mode='p';c.mt=.75;c.face=Math.sign(fx)||c.face;snort();return true}
   return front}
-function damageFence(){const act=segs.filter(s=>s.st).length;if(act>=D.max)return;
+function damageFence(sagT){const act=segs.filter(s=>s.st).length;if(act>=D.max||dayT-lastDmg<14)return false;
   const cand=segs.filter(s=>!s.st&&!segs.some(o=>o.st&&Math.hypot(o.cx-s.cx,o.cy-s.cy)<30));if(!cand.length)return;
   const w=cand.map(s=>{let n=0;for(const c of cows)if(c.in&&Math.hypot(c.x-s.cx,c.y-s.cy)<90)n++;return(1+n*2)*(s.side==='t'?2:1)*(cows.some(c=>c.type==='bull'&&Math.hypot(c.x-s.cx,c.y-s.cy)<50)?3:1)});
   let r=Math.random()*w.reduce((a,b)=>a+b,0),s=cand[0];for(let i=0;i<cand.length;i++){r-=w[i];if(r<=0){s=cand[i];break}}
-  s.st=1;s.t=D.sag;creak(s.cx);hint('A fence is sagging! Follow the orange arrow. Mend it with the hammer from the tool shed.',6,1)}
+  lastDmg=dayT;s.st=1;s.t=sagT||D.sag;creak(s.cx);dmgT=Math.max(dmgT,D.every*.6);hint('A fence is sagging! Follow the orange arrow. Mend it with the hammer from the tool shed.',6,1);return true}
 function step(dt){
   t+=dt;cdW=Math.max(0,cdW-dt);$('whistle').style.setProperty('--cd',cdW/3);
   let ix=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),iy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
@@ -372,11 +372,11 @@ function step(dt){
   const playing=state==='play';
   if(playing){dayT+=dt;const n=cows.filter(c=>c.in).length;herdT+=n*dt;totT+=cows.length*dt;
     for(const c of cows)if(inRect(c,CANOLA))crop+=dt;
-    dmgT-=dt;if(dmgT<=0){damageFence();dmgT=D.every*(.7+Math.random()*.6)}
+    dmgT-=dt;if(dmgT<=0){dmgT=D.every*(.8+Math.random()*.4);damageFence()}
     for(const s of segs){if(s.st===1){s.t-=dt;if(s.t<=0){s.st=2;s.lure=0;breaks++;snap(s.cx);hint("Too late, it's broken and cows are slipping out. Herd them back through the gap, then mend it.",6,2)}}
       if(s.st===2){s.lure-=dt;if(s.lure<=0){s.lure=3;let best=null,bd=240;for(const c of cows)if(c.in&&!c.path&&c.type!=='calf'&&c.alarm<.3){const d=Math.hypot(c.x-s.cx,c.y-s.cy);if(d<bd){bd=d;best=c}}if(best){s.lure=9+Math.random()*5;lureOut(s,best);if(Math.random()<.5)moo(best,.06)}}}}
-    if(D.sky==='storm'){thT-=dt;if(thT<=0){thT=12+Math.random()*10;flash=1;setTimeout(thunder,600+Math.random()*900);
-      setTimeout(()=>{for(const c of cows){const a=Math.random()*TAU;c.vx+=Math.cos(a)*25;c.vy+=Math.sin(a)*25;c.alarm=Math.max(c.alarm,.7);c.path=null}if(Math.random()<.6){const s=segs.filter(s=>!s.st);const k=s[Math.random()*s.length|0];if(k&&segs.filter(x=>x.st).length<D.max+1){k.st=1;k.t=D.sag*.7;creak(k.cx)}}},900)}}
+    if(D.sky==='storm'){thT-=dt;if(thT<=0){thT=15+Math.random()*10;flash=1;setTimeout(thunder,600+Math.random()*900);
+      setTimeout(()=>{for(const c of cows){const a=Math.random()*TAU;c.vx+=Math.cos(a)*25;c.vy+=Math.sin(a)*25;c.alarm=Math.max(c.alarm,.7);c.path=null}if(Math.random()<.3)damageFence()},900)}}
     if(dayT>=D.dur)endDay()}
   flash=Math.max(0,flash-dt*2.5);
   // farmer
@@ -392,9 +392,9 @@ function step(dt){
   if(Math.abs(ix)>.05)F.face=Math.sign(ix);F.ph+=im*cfg.farmer*dt*.12;
   if(im>.1&&!F.fix){F.idle=0;F.stepT=(F.stepT||0)-dt*im*slow(F)*1.6;if(F.stepT<=0){F.stepT=.3;if(inSlough(F)){noise(.18,.04,'highpass',1300,.7);for(let i=0;i<4;i++)parts.push({x:F.x+(Math.random()-.5)*6,y:F.y+1,l:.4,c:'210,235,250',vy:-8})}else noise(.05,.018,'bandpass',900,1.2)}}else F.idle=(F.idle||0)+dt;
   if(F.fix){const f=F.fix;if(!f.s.st||segDist(F,f.s)>18){F.fix=null}else{f.p+=dt;f.tk-=dt;if(f.tk<=0){f.tk=.28;tok();parts.push({x:f.s.cx+(Math.random()-.5)*6,y:f.s.cy-3,l:.3,c:'240,220,160',vy:-12})}
-    if(f.p>=f.need){const was=f.s.st;f.s.st=0;f.s.t=0;F.fix=null;fixed++;chime();rings.push({x:f.s.cx,y:f.s.cy,r:3,l:1,c:'255,240,160'});
+    if(f.p>=f.need){const was=f.s.st;f.s.st=0;f.s.t=0;F.fix=null;fixed++;chime();dmgT=Math.max(dmgT,10);rings.push({x:f.s.cx,y:f.s.cy,r:3,l:1,c:'255,240,160'});
       for(const c of cows){if(c.path&&c.out&&Math.hypot(c.path[0][0]-f.s.cx,c.path[0][1]-f.s.cy)<20&&c.in)c.path=null}
-      hint(was===2?'Mended! Swap back to your staff at the shed for proper herding.':'Mended before it broke. Nice work.',5,16)}}}
+      hint(was===2?'Mended! Swap back to your lariat at the shed for proper herding.':'Mended before it broke. Nice work.',5,16)}}}
   // cattle
   const toolK=F.tool==='hammer'?.45:1;
   for(const c of cows){
@@ -442,14 +442,14 @@ function step(dt){
   // camera
   if(state!=='title'){const k=1-Math.exp(-6*dt);cam.x+=(F.x-W/2-cam.x)*k;cam.y+=(F.y-H/2+12-cam.y)*k;clampCam()}
   // action button
-  const c=ctx(),ab=$('act');const lab={fix:'Mend',need:'Mend',gate:gateShut?'Open':'Shut',swap:F.tool==='staff'?'Hammer':'Staff'};
+  const c=ctx(),ab=$('act');const lab={fix:'Mend',need:'Mend',gate:gateShut?'Open':'Shut',swap:F.tool==='staff'?'Hammer':'Lariat'};
   const k2=c?c.k:'';if(ab.dataset.k!==k2+F.tool+gateShut){ab.dataset.k=k2+F.tool+gateShut;$('alab').textContent=c?lab[c.k]:'–';$('aico').innerHTML=c?ICO[c.k==='swap'?(F.tool==='staff'?'hammer':'staff'):c.k==='need'?'fix':c.k]:'';
     ab.setAttribute('aria-disabled',!c||c.k==='need');ab.className='act'+(ab.classList.contains('small')?' small':'')+(c?(c.k==='fix'?' fix':c.k==='gate'?' go':''):'')}
   ab.classList.toggle('pulse',!!c&&(c.k==='fix'||c.k==='swap'&&segs.some(s=>s.st)&&F.tool==='staff'));
   hud();
 }
 const ICO={fix:'<path fill="currentColor" d="M2 2h6v3H2zM4 5h2v6H4z"/><path fill="rgba(255,255,255,.5)" d="M2 2h6v1H2z"/>',hammer:'<path fill="currentColor" d="M2 2h6v3H2zM4 5h2v6H4z"/>',
- staff:'<path fill="currentColor" d="M6 1h3v1H6zM9 2h1v3H9zM5 2h1v1H5zM6 2h1v10H6z"/>',gate:'<path fill="currentColor" d="M0 1h2v10H0zM10 1h2v10h-2zM2 2h8v1H2zM2 5h8v1H2zM2 8h8v1H2z"/>'};
+ staff:'<path fill="currentColor" d="M3 2h6v1H3zM2 3h1v6H2zM9 3h1v6H9zM3 9h6v1H3zM4 4h4v1H4zM4 7h4v1H4zM4 5h1v2H4zM7 5h1v2H7zM9 9h1v3H9z"/>',gate:'<path fill="currentColor" d="M0 1h2v10H0zM10 1h2v10h-2zM2 2h8v1H2zM2 5h8v1H2zM2 8h8v1H2z"/>'};
 function clampCam(){cam.x=Math.max(0,Math.min(WW-W,cam.x));cam.y=Math.max(0,Math.min(WH-H,cam.y))}
 function endDay(){state='done';F.fix=null;stopMusic();
   const pct=totT?herdT/totT:0,allIn=cows.every(c=>c.in),st=pct>=.9&&allIn?3:pct>=.8?2:pct>=.6?1:0;
@@ -492,7 +492,7 @@ function drawFarmer(X,Y){const x=Math.round(F.x-X),y=Math.round(F.y-Y),mv=Math.h
   g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x-3,y+1,6,2);const S=FS[F.tool],blink=(t%3.7)<.13;
   let fs=mv?S.walk[Math.floor(F.ph)%2]:blink?S.blink:S.walk[0];
   if(F.fix){fs=S.walk[0];}
-  const im=fs[F.face>0?0:1];g.drawImage(im,0,0,im.width,im.height-wade,F.face>0?x-4:x-8,y-11+hy+wade,im.width,im.height-wade);
+  const im=fs[F.face>0?0:1];g.drawImage(im,0,0,im.width,im.height-wade,F.face>0?x-4:x-8,y-12+hy+wade,im.width,im.height-wade);
   if(F.fix){const p=F.fix.p/F.fix.need,bx=x-8,by=y-17;g.fillStyle='rgba(0,0,0,.6)';g.fillRect(bx,by,16,3);g.fillStyle='#ffd166';g.fillRect(bx+1,by+1,Math.round(14*p),1);
     if(Math.sin(t*22)>0){g.fillStyle='#b9c0c7';g.fillRect(x+(F.face>0?5:-7),y-9,2,2)}}
   if(F.stun>0){for(let i=0;i<3;i++){const a=t*6+i*TAU/3;g.fillStyle='#ffe066';g.fillRect(Math.round(x+Math.cos(a)*5),Math.round(y-13+Math.sin(a)*2),1,1)}}}
